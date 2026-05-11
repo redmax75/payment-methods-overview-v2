@@ -1,0 +1,588 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Payment Methods Admin v2 — Overview</title>
+<style>
+  :root {
+    --bg: #f5f7fa;
+    --panel: #ffffff;
+    --line: #e5e7eb;
+    --line-strong: #d1d5db;
+    --ink: #111827;
+    --ink-2: #374151;
+    --muted: #6b7280;
+    --muted-2: #9ca3af;
+
+    --accent: #10b981;
+    --accent-dark: #059669;
+    --accent-soft: #d1fae5;
+    --accent-tint: #ecfdf5;
+
+    --warn: #ef4444;
+    --warn-soft: #fee2e2;
+    --warn-ink: #991b1b;
+
+    --amber: #f59e0b;
+    --amber-soft: #fef3c7;
+    --amber-ink: #92400e;
+    --amber-line: #fde68a;
+
+    --info: #3b82f6;
+    --info-soft: #dbeafe;
+    --info-ink: #1e40af;
+
+    --purple: #8b5cf6;
+    --purple-soft: #ede9fe;
+
+    --shadow-sm: 0 1px 2px rgba(15, 23, 42, .04);
+    --shadow-md: 0 1px 3px rgba(15, 23, 42, .06), 0 4px 12px rgba(15, 23, 42, .04);
+    --shadow-lg: 0 10px 30px rgba(15, 23, 42, .08);
+
+    --r-sm: 6px;
+    --r-md: 10px;
+    --r-lg: 12px;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; background: var(--bg); color: var(--ink);
+    font: 13px/1.5 -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── Top bar (same as method admin) ── */
+  header.app {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 24px; background: #0f172a; color: #f9fafb;
+  }
+  .app-brand { display: flex; align-items: center; gap: 12px; }
+  .app-logo {
+    width: 32px; height: 32px; background: var(--accent);
+    border-radius: 8px; display: grid; place-items: center;
+    color: #fff; font-weight: 800; font-size: 15px;
+    box-shadow: 0 2px 8px rgba(16,185,129,.4);
+  }
+  .app-brand h1 { font-size: 14px; margin: 0; font-weight: 600; }
+  .app-brand .subtitle { color: #94a3b8; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; margin-top: 1px; }
+  .app-stats { display: flex; gap: 22px; color: #cbd5e1; font-size: 12px; align-items: center; }
+  .app-stat { display: flex; gap: 6px; align-items: center; }
+  .app-stat .dot { width: 6px; height: 6px; background: var(--accent); border-radius: 50%; }
+  .app-stat strong { color: #f9fafb; font-weight: 600; }
+
+  main { padding: 22px 24px 100px; max-width: 1400px; margin: 0 auto; }
+
+  /* ── Top-level view nav ── */
+  nav.view-nav {
+    display: flex; gap: 4px; background: var(--panel); padding: 4px; border-radius: var(--r-md);
+    box-shadow: var(--shadow-sm); border: 1px solid var(--line); margin-bottom: 18px;
+    width: fit-content;
+  }
+  nav.view-nav a {
+    padding: 8px 16px; border: none; background: transparent; cursor: pointer; text-decoration: none;
+    font-size: 13px; color: var(--muted); border-radius: var(--r-sm); font-weight: 500;
+    transition: all 0.15s;
+  }
+  nav.view-nav a:hover { color: var(--ink-2); }
+  nav.view-nav a.active { color: var(--ink); background: var(--accent-tint); font-weight: 600; }
+  nav.view-nav a.disabled { color: var(--muted-2); cursor: not-allowed; }
+  nav.view-nav a.disabled:hover { color: var(--muted-2); }
+
+  /* ── Page header ── */
+  .page-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--line);
+  }
+  .page-head h2 { margin: 0; font-size: 22px; font-weight: 700; color: var(--ink); letter-spacing: -.3px; }
+  .page-head .breadcrumb { color: var(--muted-2); font-size: 11px; text-transform: uppercase; letter-spacing: .8px; margin-bottom: 2px; }
+  .page-head .right-meta { display: flex; gap: 14px; align-items: center; }
+  .sync-pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 6px 12px; border-radius: 999px; font-size: 12px;
+    background: var(--accent-tint); color: var(--accent-dark); border: 1px solid var(--accent-soft);
+  }
+  .sync-pill .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); animation: pulse 2s infinite; }
+  .sync-pill.warn { background: var(--amber-soft); color: var(--amber-ink); border-color: var(--amber-line); }
+  .sync-pill.warn .dot { background: var(--amber); animation: none; }
+  @keyframes pulse { 0%,100% {opacity:1;} 50% {opacity:.4;} }
+
+  .resync-btn {
+    padding: 8px 14px; font-size: 12px; font-weight: 500; border-radius: var(--r-sm); cursor: pointer;
+    border: 1px solid var(--line); background: var(--panel); color: var(--ink-2);
+    transition: all 0.15s;
+  }
+  .resync-btn:hover { border-color: var(--line-strong); }
+
+  /* ── Banner ── */
+  .banner {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    background: var(--amber-soft); border: 1px solid var(--amber-line); color: var(--amber-ink);
+    border-radius: var(--r-md); padding: 11px 16px; margin-bottom: 16px;
+  }
+  .banner .left { display: flex; gap: 10px; align-items: center; }
+  .banner .icon { font-size: 16px; }
+  .banner .text strong { font-weight: 600; }
+  .banner button {
+    background: var(--panel); border: 1px solid var(--amber-line); color: var(--amber-ink);
+    padding: 6px 12px; border-radius: var(--r-sm); font-size: 12px; font-weight: 500; cursor: pointer;
+  }
+  .banner button:hover { background: #fff; }
+
+  /* ── Toolbar (search + filters) ── */
+  .toolbar {
+    display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+    background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-md);
+    padding: 12px 14px; box-shadow: var(--shadow-sm); margin-bottom: 14px;
+  }
+  .search-box {
+    flex: 1; min-width: 280px; display: flex; align-items: center; gap: 8px;
+    border: 1px solid var(--line); border-radius: var(--r-sm); padding: 6px 12px; background: #fafafa;
+  }
+  .search-box:focus-within { border-color: var(--accent); background: #fff; }
+  .search-box .icon { color: var(--muted); font-size: 14px; }
+  .search-box input { flex: 1; border: 0; outline: 0; background: transparent; font-size: 13px; color: var(--ink); }
+
+  .filter-chip {
+    display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px;
+    border: 1px solid var(--line); border-radius: 999px; background: var(--panel);
+    font-size: 12px; color: var(--ink-2); cursor: pointer; font-weight: 500;
+    transition: all .12s;
+  }
+  .filter-chip:hover { border-color: var(--line-strong); }
+  .filter-chip.active { background: var(--accent-tint); border-color: var(--accent-soft); color: var(--accent-dark); }
+  .filter-chip .count {
+    background: var(--accent); color: #fff; border-radius: 999px;
+    font-size: 10px; padding: 1px 6px; font-weight: 600;
+  }
+  .clear-link {
+    color: var(--muted); font-size: 12px; text-decoration: underline; cursor: pointer; background: none; border: 0;
+  }
+  .clear-link:hover { color: var(--ink); }
+
+  .result-count { color: var(--muted); font-size: 12px; margin-left: auto; }
+
+  /* ── PSP section ── */
+  .psp-section {
+    background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-md);
+    box-shadow: var(--shadow-sm); overflow: hidden; margin-bottom: 14px;
+  }
+  .psp-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 16px; cursor: pointer; background: #fafbfc; border-bottom: 1px solid var(--line);
+    user-select: none;
+  }
+  .psp-header:hover { background: #f3f5f8; }
+  .psp-header .left { display: flex; align-items: center; gap: 12px; }
+  .psp-header .chevron {
+    width: 16px; height: 16px; display: inline-grid; place-items: center;
+    color: var(--muted); font-size: 10px; transition: transform .15s;
+  }
+  .psp-section.collapsed .chevron { transform: rotate(-90deg); }
+  .psp-section.collapsed .psp-rows { display: none; }
+  .psp-section.collapsed .psp-header { border-bottom: 0; }
+  .psp-logo {
+    width: 28px; height: 28px; border-radius: 6px; background: var(--accent-tint); color: var(--accent-dark);
+    display: grid; place-items: center; font-size: 11px; font-weight: 700;
+  }
+  .psp-name { font-weight: 600; font-size: 14px; color: var(--ink); }
+  .psp-meta { font-size: 11px; color: var(--muted); margin-top: 1px; }
+  .psp-header .right { display: flex; gap: 14px; align-items: center; font-size: 11px; color: var(--muted); }
+
+  .psp-rows table {
+    width: 100%; border-collapse: collapse; font-size: 13px;
+  }
+  .psp-rows thead th {
+    background: #f9fafb; color: var(--muted); font-weight: 600;
+    text-transform: uppercase; font-size: 10px; letter-spacing: .6px;
+    padding: 9px 14px; text-align: left; border-bottom: 1px solid var(--line);
+  }
+  .psp-rows td {
+    padding: 12px 14px; border-bottom: 1px solid var(--line);
+    vertical-align: middle;
+  }
+  .psp-rows tr:last-child td { border-bottom: 0; }
+  .psp-rows tr.method-row { cursor: pointer; transition: background .1s; }
+  .psp-rows tr.method-row:hover { background: var(--accent-tint); }
+
+  .col-title-wrap { display: flex; flex-direction: column; gap: 2px; min-width: 200px; }
+  .col-title { color: var(--ink); font-weight: 600; }
+  .col-slug { color: var(--muted); font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+  .curr-chips { display: flex; flex-wrap: wrap; gap: 4px; max-width: 260px; }
+  .curr-chip {
+    font-size: 10px; padding: 2px 7px; background: #f3f4f6; color: var(--ink-2);
+    border-radius: 4px; font-weight: 500; letter-spacing: .3px;
+  }
+  .curr-chip.more { background: #e5e7eb; color: var(--muted); }
+
+  .dw-flags { display: flex; gap: 6px; }
+  .flag {
+    width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center;
+    font-size: 11px; font-weight: 700;
+  }
+  .flag.yes { background: var(--accent-soft); color: var(--accent-dark); }
+  .flag.no  { background: #f3f4f6; color: var(--muted-2); }
+  .flag-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .4px; }
+
+  .status-pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 600;
+  }
+  .status-pill .pdot { width: 6px; height: 6px; border-radius: 50%; }
+  .status-pill.active   { background: var(--accent-soft); color: var(--accent-dark); }
+  .status-pill.active   .pdot { background: var(--accent); }
+  .status-pill.paused   { background: #e5e7eb; color: #4b5563; }
+  .status-pill.paused   .pdot { background: #9ca3af; }
+  .status-pill.hidden   { background: #f3f4f6; color: var(--muted); }
+  .status-pill.hidden   .pdot { background: var(--muted-2); }
+  .status-pill.unconf   { background: var(--amber-soft); color: var(--amber-ink); border: 1px solid var(--amber-line); }
+  .status-pill.unconf   .pdot { background: var(--amber); }
+  .status-pill.deprec   { background: var(--warn-soft); color: var(--warn-ink); border: 1px solid #fca5a5; }
+  .status-pill.deprec   .pdot { background: var(--warn); }
+
+  .orch-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 2px 8px; border-radius: 4px; font-size: 10px; font-weight: 600;
+    background: var(--purple-soft); color: var(--purple); letter-spacing: .3px;
+  }
+
+  .last-mod {
+    color: var(--muted); font-size: 11px; line-height: 1.3;
+  }
+  .last-mod strong { color: var(--ink-2); font-weight: 500; }
+
+  /* ── Empty state ── */
+  .empty {
+    background: var(--panel); border: 1px dashed var(--line-strong); border-radius: var(--r-md);
+    padding: 40px 20px; text-align: center; color: var(--muted);
+  }
+  .empty h3 { margin: 0 0 4px; color: var(--ink-2); }
+
+  /* ── Filter popover (simplified — chips only for wireframe) ── */
+  .filter-bar-help {
+    font-size: 11px; color: var(--muted-2); margin-top: 6px;
+  }
+</style>
+</head>
+<body>
+
+<header class="app">
+  <div class="app-brand">
+    <div class="app-logo">P</div>
+    <div>
+      <h1>Payment Methods Admin</h1>
+      <div class="subtitle">v2 · Overview Dashboard</div>
+    </div>
+  </div>
+  <div class="app-stats">
+    <div class="app-stat"><span class="dot"></span> <span>Signed in as <strong>operator@example.com</strong></span></div>
+  </div>
+</header>
+
+<main>
+
+  <nav class="view-nav">
+    <a class="active" href="./">Overview</a>
+    <a href="https://payment-methods-admin-v2.vercel.app/" target="_blank" rel="noopener">Method Config ↗</a>
+    <a class="disabled" title="Coming in v1 alongside Overview">Cashier Simulator</a>
+  </nav>
+
+  <div class="page-head">
+    <div>
+      <div class="breadcrumb">Home › Paymethods</div>
+      <h2>Paymethods <small id="totalCount"></small></h2>
+    </div>
+    <div class="right-meta">
+      <span class="sync-pill" id="syncPill"><span class="dot"></span> Last synced 14:21 · webhook live</span>
+      <button class="resync-btn" onclick="resync()">↻ Resync</button>
+    </div>
+  </div>
+
+  <div class="banner" id="unconfBanner">
+    <div class="left">
+      <div class="icon">⚠</div>
+      <div class="text"><strong id="unconfCount"></strong> methods need configuration before they go live in the cashier.</div>
+    </div>
+    <button onclick="filterUnconfigured()">View unconfigured</button>
+  </div>
+
+  <div class="toolbar">
+    <div class="search-box">
+      <span class="icon">⌕</span>
+      <input id="searchInput" type="text" placeholder="Search by name, slug, PSP, or currency…" oninput="render()" />
+    </div>
+    <button class="filter-chip" data-filter="status" onclick="toggleChip(this)">Status</button>
+    <button class="filter-chip" data-filter="provider" onclick="toggleChip(this)">Provider</button>
+    <button class="filter-chip" data-filter="direction" onclick="toggleChip(this)">Direction</button>
+    <button class="filter-chip" data-filter="country" onclick="toggleChip(this)">Country</button>
+    <button class="filter-chip" data-filter="orchestration" onclick="toggleChip(this)">Orchestration</button>
+    <button class="clear-link" onclick="clearAll()">Clear all</button>
+    <span class="result-count" id="resultCount"></span>
+  </div>
+
+  <div id="listRoot"></div>
+
+</main>
+
+<script>
+  // ───────── Seed catalog (catalog-owned + operator-saved fields combined) ─────────
+  // Catalog-owned: slug, title, paysystem, currencies, test_mode, deposit_allowed, withdrawal_allowed
+  // Operator-owned: status, orchestrationEnabled, updatedAt, updatedBy, archivedAt
+  const METHODS = [
+    // Corefy
+    { slug:'corefy_test', title:'Test Method', paysystem:'corefy', currencies:['EUR','GBP'], test_mode:true, deposit_allowed:true, withdrawal_allowed:false, status:'active', orchestrationEnabled:false, updatedAt:'2026-05-10 09:14', updatedBy:'jane@example.com' },
+
+    // Gigadat
+    { slug:'gigadat_interac', title:'Interac', paysystem:'gigadat', currencies:['CAD'], test_mode:false, deposit_allowed:true, withdrawal_allowed:true, status:'active', orchestrationEnabled:false, updatedAt:'2026-05-08 17:42', updatedBy:'jane@example.com' },
+
+    // Internal (manual / house)
+    { slug:'internal_house', title:'Internal', paysystem:'internal', currencies:['EUR'], test_mode:false, deposit_allowed:true, withdrawal_allowed:false, status:'paused', orchestrationEnabled:false, updatedAt:'2026-04-29 11:03', updatedBy:'system' },
+
+    // Manual bank rails
+    { slug:'manual_bank_withdraw_swift', title:'Manual Bank Withdraw SWIFT', paysystem:'manual', currencies:['CAD','AUD'], test_mode:false, deposit_allowed:false, withdrawal_allowed:true, status:'active', orchestrationEnabled:false, updatedAt:'2026-05-04 08:22', updatedBy:'ops@example.com' },
+    { slug:'manual_bank_withdraw_sepa', title:'Bank Transfer (SEPA)', paysystem:'manual', currencies:['EUR','GBP','CHF','SEK','NOK','PLN','DKK','HUF'], test_mode:false, deposit_allowed:false, withdrawal_allowed:true, status:'active', orchestrationEnabled:false, updatedAt:'2026-05-04 08:25', updatedBy:'ops@example.com' },
+
+    // Mifinity
+    { slug:'mifinity_wallet', title:'Mifinity', paysystem:'mifinity', currencies:['EUR','CAD','USD','AUD','CHF','SEK','NOK','NZD','PLN','CZK','DKK','HUF'], test_mode:false, deposit_allowed:true, withdrawal_allowed:true, status:'active', orchestrationEnabled:false, updatedAt:'2026-05-01 13:11', updatedBy:'jane@example.com' },
+
+    // Praxis
+    { slug:'praxis_hpf', title:'Visa/MC', paysystem:'praxis', currencies:['EUR','CAD','USD','AUD','GBP','CHF','SEK','NOK','NZD','PLN','CZK','DKK','HUF'], test_mode:false, deposit_allowed:true, withdrawal_allowed:false, status:'active', orchestrationEnabled:true, updatedAt:'2026-05-11 11:08', updatedBy:'jane@example.com' },
+    { slug:'praxis_mc', title:'Mastercard', paysystem:'praxis', currencies:['EUR','GBP','USD'], test_mode:false, deposit_allowed:true, withdrawal_allowed:false, status:'active', orchestrationEnabled:true, updatedAt:'2026-05-11 11:10', updatedBy:'jane@example.com' },
+
+    // Rillpay
+    { slug:'rillpay_dedicated_openbanking', title:'Revolut CY', paysystem:'rillpay', currencies:['EUR'], test_mode:false, deposit_allowed:true, withdrawal_allowed:false, status:'active', orchestrationEnabled:false, updatedAt:'2026-04-22 16:30', updatedBy:'jane@example.com' },
+    { slug:'rillpay_google_pay', title:'Google Pay', paysystem:'rillpay', currencies:['EUR','CAD','USD','AUD','GBP','CHF','SEK','NZD','PLN','DKK','HUF'], test_mode:false, deposit_allowed:true, withdrawal_allowed:false, status:'active', orchestrationEnabled:false, updatedAt:'2026-05-09 10:00', updatedBy:'jane@example.com' },
+
+    // Treazus (used by orchestration fallback in main prototype)
+    { slug:'treazus_google_pay', title:'Google Pay (Treazus)', paysystem:'treazus', currencies:['EUR','GBP','USD'], test_mode:false, deposit_allowed:true, withdrawal_allowed:false, status:'active', orchestrationEnabled:false, updatedAt:'2026-05-09 10:15', updatedBy:'jane@example.com' },
+    { slug:'treazus_apple_pay', title:'Apple Pay (Treazus)', paysystem:'treazus', currencies:['EUR','GBP','USD'], test_mode:false, deposit_allowed:true, withdrawal_allowed:false, status:'active', orchestrationEnabled:false, updatedAt:'2026-05-09 10:18', updatedBy:'jane@example.com' },
+
+    // Newly integrated — Unconfigured state
+    { slug:'noda_openbanking', title:'Noda Open Banking', paysystem:'noda', currencies:['EUR','PLN','CZK'], test_mode:false, deposit_allowed:true, withdrawal_allowed:false, status:'unconfigured', orchestrationEnabled:false, updatedAt:'2026-05-11 08:02', updatedBy:'system' },
+    { slug:'noda_payouts', title:'Noda Payouts', paysystem:'noda', currencies:['EUR'], test_mode:false, deposit_allowed:false, withdrawal_allowed:true, status:'unconfigured', orchestrationEnabled:false, updatedAt:'2026-05-11 08:02', updatedBy:'system' },
+
+    // Deprecated upstream
+    { slug:'legacy_neteller', title:'Neteller (legacy)', paysystem:'neteller', currencies:['EUR','USD'], test_mode:false, deposit_allowed:true, withdrawal_allowed:true, status:'deprecated', archivedAt:'2026-05-01', orchestrationEnabled:false, updatedAt:'2026-05-01 09:00', updatedBy:'system' },
+  ];
+
+  const STATUS_LABEL = {
+    active: 'Active',
+    paused: 'Paused',
+    hidden: 'Hidden',
+    unconfigured: 'Unconfigured',
+    deprecated: 'Deprecated upstream'
+  };
+
+  function relTime(s) {
+    // crude — for wireframe purposes
+    const d = new Date(s.replace(' ','T'));
+    const diff = (Date.now() - d.getTime()) / 1000;
+    if (diff < 60) return 'just now';
+    if (diff < 3600) return Math.floor(diff/60) + 'm ago';
+    if (diff < 86400) return Math.floor(diff/3600) + 'h ago';
+    if (diff < 86400*30) return Math.floor(diff/86400) + 'd ago';
+    return d.toLocaleDateString();
+  }
+
+  function daysUntilPurge(archivedAt) {
+    if (!archivedAt) return null;
+    const d = new Date(archivedAt + 'T00:00:00');
+    const purgeAt = d.getTime() + 30*86400*1000;
+    const days = Math.ceil((purgeAt - Date.now())/(86400*1000));
+    return Math.max(0, days);
+  }
+
+  // ───────── Filter state ─────────
+  const STATE = {
+    search: '',
+    statusFilter: null,        // 'unconfigured' to view only unconfigured
+  };
+
+  function getFiltered() {
+    const q = STATE.search.trim().toLowerCase();
+    return METHODS.filter(m => {
+      if (STATE.statusFilter && m.status !== STATE.statusFilter) return false;
+      if (!q) return true;
+      return (
+        m.title.toLowerCase().includes(q) ||
+        m.slug.toLowerCase().includes(q) ||
+        m.paysystem.toLowerCase().includes(q) ||
+        m.currencies.some(c => c.toLowerCase().includes(q))
+      );
+    });
+  }
+
+  function groupByPsp(list) {
+    const map = {};
+    list.forEach(m => {
+      if (!map[m.paysystem]) map[m.paysystem] = [];
+      map[m.paysystem].push(m);
+    });
+    // Sort: alphabetical by psp name
+    return Object.keys(map).sort().map(k => ({ psp:k, methods: map[k] }));
+  }
+
+  function renderCurrencyChips(currencies) {
+    const max = 5;
+    const visible = currencies.slice(0, max);
+    const extra = currencies.length - max;
+    return `<div class="curr-chips">${
+      visible.map(c => `<span class="curr-chip">${c}</span>`).join('')
+    }${extra > 0 ? `<span class="curr-chip more">+${extra}</span>` : ''}</div>`;
+  }
+
+  function renderRow(m) {
+    const purgeDays = daysUntilPurge(m.archivedAt);
+    const statusLabel = m.status === 'deprecated' && purgeDays != null
+      ? `${STATUS_LABEL[m.status]} · purges in ${purgeDays}d`
+      : STATUS_LABEL[m.status];
+    return `
+      <tr class="method-row" onclick="openMethod('${m.slug}')">
+        <td>
+          <div class="col-title-wrap">
+            <span class="col-title">${m.title}</span>
+            <span class="col-slug">${m.slug}</span>
+          </div>
+        </td>
+        <td>${renderCurrencyChips(m.currencies)}</td>
+        <td>
+          <div class="dw-flags">
+            <span class="flag ${m.deposit_allowed?'yes':'no'}" title="Deposit allowed">${m.deposit_allowed?'✓':'✕'}</span>
+            <span class="flag ${m.withdrawal_allowed?'yes':'no'}" title="Withdrawal allowed">${m.withdrawal_allowed?'✓':'✕'}</span>
+          </div>
+        </td>
+        <td>
+          <span class="status-pill ${
+            m.status==='active'?'active':
+            m.status==='paused'?'paused':
+            m.status==='hidden'?'hidden':
+            m.status==='unconfigured'?'unconf':'deprec'
+          }">
+            <span class="pdot"></span> ${statusLabel}
+          </span>
+        </td>
+        <td>${m.orchestrationEnabled ? `<span class="orch-badge">ORCHESTRATION</span>` : ''}</td>
+        <td>
+          <div class="last-mod">
+            <strong>${relTime(m.updatedAt)}</strong><br>by ${m.updatedBy}
+          </div>
+        </td>
+      </tr>
+    `;
+  }
+
+  function renderSection(group) {
+    const psp = group.psp;
+    const methods = group.methods;
+    const activeCount = methods.filter(m => m.status === 'active').length;
+    const initials = psp.slice(0,2).toUpperCase();
+    return `
+      <div class="psp-section" data-psp="${psp}">
+        <div class="psp-header" onclick="this.parentNode.classList.toggle('collapsed')">
+          <div class="left">
+            <span class="chevron">▼</span>
+            <div class="psp-logo">${initials}</div>
+            <div>
+              <div class="psp-name">${psp.charAt(0).toUpperCase()+psp.slice(1)}</div>
+              <div class="psp-meta">${activeCount} of ${methods.length} active</div>
+            </div>
+          </div>
+          <div class="right">${methods.length} method${methods.length===1?'':'s'}</div>
+        </div>
+        <div class="psp-rows">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:24%">Method</th>
+                <th style="width:24%">Currencies</th>
+                <th style="width:80px">D / W</th>
+                <th style="width:160px">Status</th>
+                <th style="width:120px">Layer</th>
+                <th style="width:140px">Last modified</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${methods.map(renderRow).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }
+
+  // ───────── Top-level render ─────────
+  function render() {
+    STATE.search = document.getElementById('searchInput').value || '';
+    const filtered = getFiltered();
+    const groups = groupByPsp(filtered);
+
+    document.getElementById('totalCount').textContent = `(${filtered.length} of ${METHODS.length})`;
+    document.getElementById('resultCount').textContent = `${filtered.length} of ${METHODS.length} methods shown`;
+
+    const unconfTotal = METHODS.filter(m => m.status === 'unconfigured').length;
+    const banner = document.getElementById('unconfBanner');
+    if (unconfTotal > 0) {
+      banner.style.display = '';
+      document.getElementById('unconfCount').textContent = `${unconfTotal} method${unconfTotal===1?'':'s'}`;
+    } else {
+      banner.style.display = 'none';
+    }
+
+    const root = document.getElementById('listRoot');
+    if (groups.length === 0) {
+      root.innerHTML = `
+        <div class="empty">
+          <h3>No methods match your filters</h3>
+          <p>Try clearing the search or filters.</p>
+        </div>`;
+    } else {
+      root.innerHTML = groups.map(renderSection).join('');
+    }
+  }
+
+  // ───────── Actions ─────────
+  function openMethod(slug) {
+    // In the real app this would route to /methods/<slug>
+    // For the wireframe, jump to the per-method admin (separate Vercel app)
+    // with the slug as a query param so a future version can deep-link.
+    window.location.href = 'https://payment-methods-admin-v2.vercel.app/?method=' + encodeURIComponent(slug);
+  }
+
+  function resync() {
+    const pill = document.getElementById('syncPill');
+    pill.classList.remove('warn');
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2,'0');
+    const mm = String(now.getMinutes()).padStart(2,'0');
+    pill.innerHTML = `<span class="dot"></span> Last synced ${hh}:${mm} · webhook live`;
+  }
+
+  function clearAll() {
+    document.getElementById('searchInput').value = '';
+    STATE.search = '';
+    STATE.statusFilter = null;
+    document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+    render();
+  }
+
+  function filterUnconfigured() {
+    STATE.statusFilter = 'unconfigured';
+    // mark status chip active visually
+    document.querySelectorAll('.filter-chip[data-filter="status"]').forEach(c => c.classList.add('active'));
+    render();
+  }
+
+  function toggleChip(el) {
+    // Wireframe: chips don't open a popover yet — they just visually toggle
+    el.classList.toggle('active');
+    // If user clicks Status chip, treat as "show all status" (clear unconfigured filter)
+    if (el.dataset.filter === 'status' && !el.classList.contains('active')) {
+      STATE.statusFilter = null;
+    }
+    render();
+  }
+
+  render();
+</script>
+</body>
+</html>
