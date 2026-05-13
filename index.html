@@ -150,6 +150,8 @@
   }
   .filter-chip:hover { border-color: var(--line-strong); }
   .filter-chip.active { background: var(--accent-tint); border-color: var(--accent-soft); color: var(--accent-dark); }
+  .filter-chip.disabled { color: var(--muted-2); cursor: not-allowed; background: #f9fafb; }
+  .filter-chip.disabled:hover { border-color: var(--line); }
   .filter-chip .count {
     background: var(--accent); color: #fff; border-radius: 999px;
     font-size: 10px; padding: 1px 6px; font-weight: 600;
@@ -312,10 +314,9 @@
       <input id="searchInput" type="text" placeholder="Search by name, slug, PSP, or currency…" oninput="render()" />
     </div>
     <button class="filter-chip" data-filter="status" onclick="toggleChip(this)">Status</button>
-    <button class="filter-chip" data-filter="provider" onclick="toggleChip(this)">Provider</button>
-    <button class="filter-chip" data-filter="direction" onclick="toggleChip(this)">Direction</button>
-    <button class="filter-chip" data-filter="country" onclick="toggleChip(this)">Country</button>
-    <button class="filter-chip" data-filter="orchestration" onclick="toggleChip(this)">Orchestration</button>
+    <button class="filter-chip disabled" data-filter="provider" title="Filter popover coming in v2" onclick="toggleChip(this)">Provider</button>
+    <button class="filter-chip disabled" data-filter="direction" title="Filter popover coming in v2" onclick="toggleChip(this)">Direction</button>
+    <button class="filter-chip disabled" data-filter="country" title="Filter popover coming in v2" onclick="toggleChip(this)">Country</button>
     <button class="clear-link" onclick="clearAll()">Clear all</button>
     <span class="result-count" id="resultCount"></span>
   </div>
@@ -573,7 +574,8 @@
   }
 
   function toggleChip(el) {
-    // Wireframe: chips don't open a popover yet — they just visually toggle
+    // Wireframe: disabled chips are no-ops (popovers coming in v2)
+    if (el.classList.contains('disabled')) return;
     el.classList.toggle('active');
     // If user clicks Status chip, treat as "show all status" (clear unconfigured filter)
     if (el.dataset.filter === 'status' && !el.classList.contains('active')) {
