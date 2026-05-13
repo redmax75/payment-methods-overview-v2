@@ -210,6 +210,29 @@
   .col-title { color: var(--ink); font-weight: 600; }
   .col-slug { color: var(--muted); font-size: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 
+  /* ── Open Banking expansion (parent + nested bank rows) ── */
+  .title-cell-flex { display: flex; align-items: flex-start; gap: 8px; }
+  .row-chevron {
+    width: 14px; flex: 0 0 14px; margin-top: 3px;
+    color: var(--muted-2); font-size: 10px; cursor: pointer;
+    transition: transform .15s, color .12s; user-select: none;
+  }
+  .row-chevron:hover { color: var(--ink-2); }
+  .row-chevron.expanded { transform: rotate(90deg); color: var(--accent-dark); }
+  .bank-count-chip {
+    display: inline-block; margin-left: 8px; vertical-align: middle;
+    background: var(--accent-tint); color: var(--accent-dark);
+    font-size: 10px; padding: 2px 8px; border-radius: 999px;
+    font-weight: 600; letter-spacing: .3px;
+  }
+  .psp-rows tr.bank-row { background: #fafbfc; cursor: pointer; transition: background .1s; }
+  .psp-rows tr.bank-row:hover { background: #f3f4f6; }
+  .psp-rows tr.bank-row td { padding: 8px 14px; font-size: 12.5px; border-top: 1px dashed var(--line); }
+  .psp-rows tr.bank-row td:first-child { padding-left: 48px; }
+  .psp-rows tr.bank-row .bank-tree { color: var(--muted-2); margin-right: 8px; font-family: ui-monospace, monospace; }
+  .psp-rows tr.bank-row .col-title { font-weight: 500; }
+  .psp-rows tr.bank-row .col-slug { font-size: 10.5px; }
+
   .curr-chips { display: flex; flex-wrap: wrap; gap: 4px; max-width: 260px; }
   .curr-chip {
     font-size: 10px; padding: 2px 7px; background: #f3f4f6; color: var(--ink-2);
@@ -351,7 +374,17 @@
     { slug:'praxis_mc', title:'Mastercard', paysystem:'praxis', currencies:['EUR','GBP','USD'], test_mode:false, deposit_allowed:true, withdrawal_allowed:false, status:'active', orchestrationEnabled:true, updatedAt:'2026-05-11 11:10', updatedBy:'jane@example.com' },
 
     // Rillpay
-    { slug:'rillpay_dedicated_openbanking', title:'Revolut CY', paysystem:'rillpay', currencies:['EUR'], test_mode:false, deposit_allowed:true, withdrawal_allowed:false, status:'active', orchestrationEnabled:false, updatedAt:'2026-04-22 16:30', updatedBy:'jane@example.com' },
+    { slug:'rillpay_dedicated_openbanking', title:'Open Banking (UK & EU)', paysystem:'rillpay', currencies:['EUR','GBP'], test_mode:false, deposit_allowed:true, withdrawal_allowed:false, status:'active', orchestrationEnabled:false, updatedAt:'2026-04-22 16:30', updatedBy:'jane@example.com',
+      banks: [
+        { bankSlug:'barclays',  title:'Barclays',      currencies:['GBP'],       deposit_allowed:true,  withdrawal_allowed:false, status:'active', updatedAt:'2026-04-22 16:30' },
+        { bankSlug:'natwest',   title:'NatWest',       currencies:['GBP'],       deposit_allowed:true,  withdrawal_allowed:false, status:'active', updatedAt:'2026-04-22 16:30' },
+        { bankSlug:'monzo',     title:'Monzo',         currencies:['GBP'],       deposit_allowed:true,  withdrawal_allowed:false, status:'active', updatedAt:'2026-04-22 16:30' },
+        { bankSlug:'starling',  title:'Starling Bank', currencies:['GBP'],       deposit_allowed:true,  withdrawal_allowed:false, status:'active', updatedAt:'2026-04-22 16:30' },
+        { bankSlug:'halifax',   title:'Halifax',       currencies:['GBP'],       deposit_allowed:true,  withdrawal_allowed:false, status:'paused', updatedAt:'2026-04-20 10:00' },
+        { bankSlug:'revolut',   title:'Revolut',       currencies:['EUR','GBP'], deposit_allowed:true,  withdrawal_allowed:false, status:'active', updatedAt:'2026-04-22 16:30' },
+        { bankSlug:'n26',       title:'N26',           currencies:['EUR'],       deposit_allowed:true,  withdrawal_allowed:false, status:'active', updatedAt:'2026-04-22 16:30' },
+      ]
+    },
     { slug:'rillpay_google_pay', title:'Google Pay', paysystem:'rillpay', currencies:['EUR','CAD','USD','AUD','GBP','CHF','SEK','NZD','PLN','DKK','HUF'], test_mode:false, deposit_allowed:true, withdrawal_allowed:false, status:'active', orchestrationEnabled:false, updatedAt:'2026-05-09 10:00', updatedBy:'jane@example.com' },
 
     // Treazus (used by orchestration fallback in main prototype)
@@ -359,7 +392,15 @@
     { slug:'treazus_apple_pay', title:'Apple Pay (Treazus)', paysystem:'treazus', currencies:['EUR','GBP','USD'], test_mode:false, deposit_allowed:true, withdrawal_allowed:false, status:'active', orchestrationEnabled:false, updatedAt:'2026-05-09 10:18', updatedBy:'jane@example.com' },
 
     // Newly integrated — Unconfigured state
-    { slug:'noda_openbanking', title:'Noda Open Banking', paysystem:'noda', currencies:['EUR','PLN','CZK'], test_mode:false, deposit_allowed:true, withdrawal_allowed:false, status:'unconfigured', orchestrationEnabled:false, updatedAt:'2026-05-11 08:02', updatedBy:'system' },
+    { slug:'noda_openbanking', title:'Noda Open Banking', paysystem:'noda', currencies:['EUR','PLN','CZK'], test_mode:false, deposit_allowed:true, withdrawal_allowed:false, status:'unconfigured', orchestrationEnabled:false, updatedAt:'2026-05-11 08:02', updatedBy:'system',
+      banks: [
+        { bankSlug:'pekao',     title:'Bank Pekao',       currencies:['PLN'], deposit_allowed:true, withdrawal_allowed:false, status:'unconfigured', updatedAt:'2026-05-11 08:02' },
+        { bankSlug:'mbank',     title:'mBank',            currencies:['PLN'], deposit_allowed:true, withdrawal_allowed:false, status:'unconfigured', updatedAt:'2026-05-11 08:02' },
+        { bankSlug:'csob',      title:'ČSOB',             currencies:['CZK'], deposit_allowed:true, withdrawal_allowed:false, status:'unconfigured', updatedAt:'2026-05-11 08:02' },
+        { bankSlug:'komercni',  title:'Komerční banka',   currencies:['CZK'], deposit_allowed:true, withdrawal_allowed:false, status:'unconfigured', updatedAt:'2026-05-11 08:02' },
+        { bankSlug:'unicredit', title:'UniCredit',        currencies:['EUR'], deposit_allowed:true, withdrawal_allowed:false, status:'unconfigured', updatedAt:'2026-05-11 08:02' },
+      ]
+    },
     { slug:'noda_payouts', title:'Noda Payouts', paysystem:'noda', currencies:['EUR'], test_mode:false, deposit_allowed:false, withdrawal_allowed:true, status:'unconfigured', orchestrationEnabled:false, updatedAt:'2026-05-11 08:02', updatedBy:'system' },
 
     // Deprecated upstream
@@ -397,7 +438,12 @@
   const STATE = {
     search: '',
     statusFilter: null,        // 'unconfigured' to view only unconfigured
+    expanded: new Set(),       // slugs of methods whose bank list is open
   };
+
+  function bankMatch(m, q) {
+    return Array.isArray(m.banks) && m.banks.some(b => b.title.toLowerCase().includes(q));
+  }
 
   function getFiltered() {
     const q = STATE.search.trim().toLowerCase();
@@ -408,7 +454,8 @@
         m.title.toLowerCase().includes(q) ||
         m.slug.toLowerCase().includes(q) ||
         m.paysystem.toLowerCase().includes(q) ||
-        m.currencies.some(c => c.toLowerCase().includes(q))
+        m.currencies.some(c => c.toLowerCase().includes(q)) ||
+        bankMatch(m, q)
       );
     });
   }
@@ -432,19 +479,68 @@
     }${extra > 0 ? `<span class="curr-chip more">+${extra}</span>` : ''}</div>`;
   }
 
+  function statusPillClass(status) {
+    return status==='active'?'active':
+           status==='paused'?'paused':
+           status==='hidden'?'hidden':
+           status==='unconfigured'?'unconf':'deprec';
+  }
+
+  function renderBankRow(parent, bank) {
+    return `
+      <tr class="bank-row" onclick="openMethod('${parent.slug}')">
+        <td>
+          <div class="col-title-wrap">
+            <span><span class="bank-tree">└</span><span class="col-title">${bank.title}</span></span>
+            <span class="col-slug">${parent.slug}.${bank.bankSlug}</span>
+          </div>
+        </td>
+        <td>${renderCurrencyChips(bank.currencies)}</td>
+        <td>
+          <div class="dw-flags">
+            <span class="flag ${bank.deposit_allowed?'yes':'no'}" title="Deposit allowed">${bank.deposit_allowed?'✓':'✕'}</span>
+            <span class="flag ${bank.withdrawal_allowed?'yes':'no'}" title="Withdrawal allowed">${bank.withdrawal_allowed?'✓':'✕'}</span>
+          </div>
+        </td>
+        <td>
+          <span class="status-pill ${statusPillClass(bank.status)}">
+            <span class="pdot"></span> ${STATUS_LABEL[bank.status]}
+          </span>
+        </td>
+        <td></td>
+        <td>
+          <div class="last-mod"><strong>${relTime(bank.updatedAt)}</strong></div>
+        </td>
+      </tr>
+    `;
+  }
+
   function renderRow(m) {
     const purgeDays = daysUntilPurge(m.archivedAt);
     const statusLabel = m.status === 'deprecated' && purgeDays != null
       ? `${STATUS_LABEL[m.status]} · purges in ${purgeDays}d`
       : STATUS_LABEL[m.status];
-    return `
+    const hasBanks = Array.isArray(m.banks) && m.banks.length > 0;
+    const q = STATE.search.trim().toLowerCase();
+    const autoExpand = q && hasBanks && bankMatch(m, q);
+    const isExpanded = hasBanks && (STATE.expanded.has(m.slug) || autoExpand);
+
+    const titleCell = hasBanks
+      ? `<div class="title-cell-flex">
+           <span class="row-chevron ${isExpanded?'expanded':''}" onclick="event.stopPropagation(); toggleExpand('${m.slug}');">▶</span>
+           <div class="col-title-wrap">
+             <span><span class="col-title">${m.title}</span><span class="bank-count-chip">${m.banks.length} BANKS</span></span>
+             <span class="col-slug">${m.slug}</span>
+           </div>
+         </div>`
+      : `<div class="col-title-wrap">
+           <span class="col-title">${m.title}</span>
+           <span class="col-slug">${m.slug}</span>
+         </div>`;
+
+    const parentRow = `
       <tr class="method-row" onclick="openMethod('${m.slug}')">
-        <td>
-          <div class="col-title-wrap">
-            <span class="col-title">${m.title}</span>
-            <span class="col-slug">${m.slug}</span>
-          </div>
-        </td>
+        <td>${titleCell}</td>
         <td>${renderCurrencyChips(m.currencies)}</td>
         <td>
           <div class="dw-flags">
@@ -453,12 +549,7 @@
           </div>
         </td>
         <td>
-          <span class="status-pill ${
-            m.status==='active'?'active':
-            m.status==='paused'?'paused':
-            m.status==='hidden'?'hidden':
-            m.status==='unconfigured'?'unconf':'deprec'
-          }">
+          <span class="status-pill ${statusPillClass(m.status)}">
             <span class="pdot"></span> ${statusLabel}
           </span>
         </td>
@@ -470,6 +561,9 @@
         </td>
       </tr>
     `;
+
+    const bankRows = isExpanded ? m.banks.map(b => renderBankRow(m, b)).join('') : '';
+    return parentRow + bankRows;
   }
 
   function renderSection(group) {
@@ -542,6 +636,12 @@
   }
 
   // ───────── Actions ─────────
+  function toggleExpand(slug) {
+    if (STATE.expanded.has(slug)) STATE.expanded.delete(slug);
+    else STATE.expanded.add(slug);
+    render();
+  }
+
   function openMethod(slug) {
     // In the real app this would route to /methods/<slug>
     // For the wireframe, jump to the per-method admin (separate Vercel app)
