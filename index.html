@@ -265,12 +265,6 @@
   .status-pill.deprec   { background: var(--warn-soft); color: var(--warn-ink); border: 1px solid #fca5a5; }
   .status-pill.deprec   .pdot { background: var(--warn); }
 
-  .orch-badge {
-    display: inline-flex; align-items: center; gap: 5px;
-    padding: 2px 8px; border-radius: 4px; font-size: 10px; font-weight: 600;
-    background: var(--purple-soft); color: var(--purple); letter-spacing: .3px;
-  }
-
   .last-mod {
     color: var(--muted); font-size: 11px; line-height: 1.3;
   }
@@ -507,7 +501,6 @@
             <span class="pdot"></span> ${STATUS_LABEL[bank.status]}
           </span>
         </td>
-        <td></td>
         <td>
           <div class="last-mod"><strong>${relTime(bank.updatedAt)}</strong></div>
         </td>
@@ -553,7 +546,6 @@
             <span class="pdot"></span> ${statusLabel}
           </span>
         </td>
-        <td>${m.orchestrationEnabled ? `<span class="orch-badge">ORCHESTRATION</span>` : ''}</td>
         <td>
           <div class="last-mod">
             <strong>${relTime(m.updatedAt)}</strong><br>by ${m.updatedBy}
@@ -588,11 +580,10 @@
           <table>
             <thead>
               <tr>
-                <th style="width:24%">Method</th>
-                <th style="width:24%">Currencies</th>
+                <th style="width:28%">Method</th>
+                <th style="width:28%">Currencies</th>
                 <th style="width:80px">D / W</th>
                 <th style="width:160px">Status</th>
-                <th style="width:120px">Layer</th>
                 <th style="width:140px">Last modified</th>
               </tr>
             </thead>

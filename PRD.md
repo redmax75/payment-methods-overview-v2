@@ -8,7 +8,7 @@ The Overview Dashboard is the landing screen of the Payment Methods Admin. It li
 [Figma Link]
 [Prototype Link — https://payment-methods-overview-v2.vercel.app]
 
-> **Note on segments:** This screen inherits the global rule used across the Payment Methods Admin — every segment shown anywhere in the admin (filters, tooltips, derived labels) is read live from the central Segmentation Engine. The Overview itself does not display segments in v1.
+> **Note on segments:** This screen inherits the global rule used across the Payment Methods Admin — every segment shown anywhere in the admin (filters, tooltips, derived labels) is read live from the central Segmentation Engine. The Overview itself does not display segments.
 
 > **Note on display title and icons:** A method's **display title, display icon, and trust icon** are not managed in this admin. They are owned by a separate **Payments CMS area** that holds the curated list of payments, where naming and imagery are edited. The Overview reads these values from the CMS and shows them read-only.
 
@@ -39,16 +39,16 @@ The Overview Dashboard is the landing screen of the Payment Methods Admin. It li
 
 **Search and filters**
 * Backoffice users should be able to type into a single search box that matches against the method's display title, internal name, PSP, and supported currency codes.
-* Backoffice users should see filter chips for **Status**, **PSP**, **Direction**, **Country**, and **Orchestration**, visually communicating that filtering will exist; in v1 only the search box and the unconfigured-banner are wired up — the chip popovers are placeholders for v2.
+* Backoffice users should see filter chips for **Status**, **PSP**, **Direction**, and **Country**, visually communicating that filtering will exist; only the search box and the unconfigured-banner are wired up — the chip popovers are placeholders for a later iteration.
 * Backoffice users should be able to click a single **Clear all** action to reset the search box.
 
 **What each row shows**
-* Backoffice users should see, on every row: the method's **display title**, **internal name**, **PSP** (also used as the section header), **supported currencies** shown as small chips, **Deposits enabled**, **Withdrawals enabled**, **status pill**, an **Orchestration-enabled badge** when applicable, and **last modified** (a relative time, e.g. "2h ago").
-* The system should not show column-header sort arrows in v1.
-* The system should not offer bulk actions in v1 — no row checkboxes, no bulk-action bar.
+* Backoffice users should see, on every row: the method's **display title**, **internal name**, **PSP** (also used as the section header), **supported currencies** shown as small chips, **Deposits enabled**, **Withdrawals enabled**, **status pill**, and **last modified** (a relative time, e.g. "2h ago").
+* The system should not show column-header sort arrows.
+* The system should not offer bulk actions — no row checkboxes, no bulk-action bar.
 
 **Permissions**
-* The system should treat every authenticated admin user as a single editor role in v1, with no view-only role and no audit log.
+* The system should treat every authenticated admin user as a single editor role, with no view-only role and no audit log.
 
 **Empty and error states**
 * Backoffice users should see a "Waiting on backend integrations" empty hero when the catalog returns zero methods.
@@ -56,15 +56,14 @@ The Overview Dashboard is the landing screen of the Payment Methods Admin. It li
 
 ---
 
-**Search and filter bar — field rules** *(in v1 only the Search row and the Status chip — driven by the unconfigured banner — are wired up; the rest is the v2 contract)*
+**Search and filter bar — field rules** *(only the Search row and the Status chip — driven by the unconfigured banner — are wired up today; the rest is the future contract)*
 | **Field** | **Type** | **Validation Rule** | **Error message** | **Notes** |
 | :--- | :--- | :--- | :--- | :--- |
 | Search | Text | Optional, up to 100 characters | "Search query too long" | Matches against title, internal name, PSP, and currency |
-| Status filter | Multi-select chip | Optional; values limited to Active / Paused / Hidden / Unconfigured | — | v1 driver: the "needs configuration" banner |
-| PSP filter | Multi-select chip | Optional; each selected PSP must still exist in the catalog | "{provider} is no longer in catalog" | v2 |
-| Direction filter | Multi-select chip | Optional; any combination of Deposits / Withdrawals | — | v2 |
-| Country filter | Searchable multi-select (full country name) | Optional; each country must be active in the country catalog | "{country} is no longer available" | v2 — full names, not 2-letter codes |
-| Orchestration filter | Toggle | Optional; one of Enabled / Disabled / Any | — | v2 |
+| Status filter | Multi-select chip | Optional; values limited to Active / Paused / Hidden / Unconfigured | — | Currently driven only by the "needs configuration" banner |
+| PSP filter | Multi-select chip | Optional; each selected PSP must still exist in the catalog | "{provider} is no longer in catalog" | Placeholder |
+| Direction filter | Multi-select chip | Optional; any combination of Deposits / Withdrawals | — | Placeholder |
+| Country filter | Searchable multi-select (full country name) | Optional; each country must be active in the country catalog | "{country} is no longer available" | Placeholder — full names, not 2-letter codes |
 
 **Information read from upstream systems (read-only inside this admin)**
 | **Field** | **Type** | **Validation Rule** | **Error message** | **Notes** |
@@ -103,7 +102,7 @@ The Overview Dashboard is the landing screen of the Payment Methods Admin. It li
 * **Automatic update channel goes down:** the "Last synced" indicator turns amber, a tooltip explains, the Resync button becomes the recommended action, and the previously fetched list stays on screen.
 * **Operator clicks Resync while the channel is healthy:** the button shows a spinner for the round-trip and a toast confirms "Up to date" with no row changes.
 * **Catalog cannot be reached on first load:** the empty-state banner is shown with a Resync button and no list is rendered.
-* **Backend flips "Deposits enabled" from true to false on a live method:** the system updates the row's deposit indicator and reflects the change in the cashier on the next render; no explicit notification is sent to the operator in v1.
+* **Backend flips "Deposits enabled" from true to false on a live method:** the system updates the row's deposit indicator and reflects the change in the cashier on the next render; no explicit notification is sent to the operator.
 * **Backend reports an empty currency list for a method:** the row shows a red warning chip reading "No currencies declared"; the system treats the method as Unconfigured-equivalent and keeps it hidden in the cashier.
 * **A method is Unconfigured and the operator has the Status filter set to "Active":** Unconfigured methods are excluded from the filtered results, but the top-of-page banner still shows the unconfigured count.
 * **Operator edits a method in another browser tab while the Overview is open:** the row refreshes inline on the next automatic update; no full-page reload is needed.
@@ -114,34 +113,34 @@ The Overview Dashboard is the landing screen of the Payment Methods Admin. It li
 
 1. **Method creation lives on the backend, not in this admin** — the Overview never offers a "Create new method" action; methods appear only after the engineering team integrates them.
    *Rationale: removing the action prevents operators from creating orphan rows that the cashier cannot route to, since a working integration is a prerequisite.*
-2. **Single editor role in v1** — every authenticated admin user can edit; there is no separate view-only role and no audit log.
-   *Rationale: keeps v1 lean; an audit trail is a known follow-up but not blocking for the first rollout.*
+2. **Single editor role** — every authenticated admin user can edit; there is no separate view-only role and no audit log.
+   *Rationale: keeps the first cut lean; an audit trail is a known follow-up but not blocking for the first rollout.*
 3. **Methods that disappear from the backend simply disappear from the Overview** — there is no soft-archive, no read-only review mode, and no 30-day grace window inside this admin; the cashier removes the method immediately on backend deletion.
-   *Rationale: the original 30-day archive added meaningful complexity (countdown pill, read-only mode, auto-purge job, ownership question) for a use case operators can resolve by asking engineering. Cut for MVP.*
+   *Rationale: a soft-archive would add meaningful complexity (countdown pill, read-only mode, auto-purge job, ownership question) for a use case operators can resolve by asking engineering.*
 4. **Two independent indicators for deposits and withdrawals** — the row always shows them as two separate check / cross indicators, never as a single combined label.
    *Rationale: a method can support one direction and not the other, and combining them hides that.*
-5. **The Overview is read-only at the row level** — no bulk actions, no column-sort arrows in v1; the operator opens one method at a time.
-6. **Filter chips for PSP, Direction, Country, and Orchestration are placeholders in v1** — they are visually present but the popovers are not wired up; only the search box and the unconfigured-banner narrow the list this iteration.
-   *Rationale: locks the visual layout of the filter bar ahead of the popover work, so adding the popovers in v2 is purely a behaviour change.*
-7. **No persisted search / filter state in v1** — the search box and any active filters reset on every visit; nothing is saved per user or per browser.
-   *Rationale: removes a side-flow about private browsing and an engineering surface for negligible operator value at MVP.*
+5. **The Overview is read-only at the row level** — no bulk actions, no column-sort arrows; the operator opens one method at a time.
+6. **Filter chips for PSP, Direction, Country, and Orchestration are placeholders** — they are visually present but the popovers are not wired up; only the search box and the unconfigured-banner narrow the list.
+   *Rationale: locks the visual layout of the filter bar ahead of the popover work, so adding the popovers later is purely a behaviour change.*
+7. **No persisted search / filter state** — the search box and any active filters reset on every visit; nothing is saved per user or per browser.
+   *Rationale: removes a side-flow about private browsing and an engineering surface for negligible operator value.*
 8. **Display title, display icon, and trust icon come from the Payments CMS** — they are not edited in this admin; the Overview only displays them.
    *Rationale: keeps presentation curation in one place and avoids duplicating an editor here.*
-9. **Country availability is fully operator-curated in MVP — no backend compliance cap** — the payment manager picks countries freely from the global country catalog; the system does not enforce a PSP-licensed-countries list.
-   *Rationale: cuts MVP complexity (no upstream cap to read, validate, or visualise). The accepted worst case is that a player picks a method in a country where the PSP does not process — the PSP's hosted page rejects the transaction there. The payment manager is responsible for keeping the country list compliant.*
+9. **Country availability is fully operator-curated — no backend compliance cap** — the payment manager picks countries freely from the global country catalog; the system does not enforce a PSP-licensed-countries list.
+   *Rationale: cuts complexity (no upstream cap to read, validate, or visualise). The accepted worst case is that a player picks a method in a country where the PSP does not process — the PSP's hosted page rejects the transaction there. The payment manager is responsible for keeping the country list compliant.*
 
 ## Out of Scope
 
 * Bulk row actions (checkboxes, bulk-action bar) — reserved for a later iteration.
 * Column-header sort controls — reserved for a later iteration.
 * A view-only role and a formal audit log — reserved for a later iteration.
-* Filter popovers for PSP, Direction, Country, and Orchestration — wired up in v2 alongside the live filter logic.
-* A migration path when a backend method is renamed — handled outside this admin in v1; a renamed method always appears as new + the previous one disappears.
+* Filter popovers for PSP, Direction, and Country — wired up later alongside the live filter logic.
+* A migration path when a backend method is renamed — handled outside this admin; a renamed method always appears as new + the previous one disappears.
 * A soft-archive / read-only review mode for methods removed upstream — methods that disappear from the catalog simply disappear from the list.
 * "Last modified by {email}" attribution on the row — re-introduce alongside the proper audit log.
 * Persisting search and filter state per user / per browser — reserved for a later iteration.
 * Surfacing the sandbox / test flag — handled on the per-method detail page, not on this screen.
-* Backend-enforced compliance cap on the country list — out of MVP; the payment manager curates the country list and accepts that an out-of-region player will be rejected by the PSP's hosted page.
+* Backend-enforced compliance cap on the country list — the payment manager curates the country list and accepts that an out-of-region player will be rejected by the PSP's hosted page.
 * Editing display title, display icon, or trust icon inside this admin — done in the Payments CMS.
 * The Cashier Simulator and the per-method admin screens — covered by their own PRDs.
 
