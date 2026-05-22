@@ -303,13 +303,13 @@
   <nav class="view-nav">
     <a class="active" href="./">Overview</a>
     <a href="https://payment-methods-admin-v2.vercel.app/" target="_blank" rel="noopener">Method Config ↗</a>
-    <a class="disabled" title="Coming in v1 alongside Overview">Cashier Simulator</a>
+    <a href="https://payment-methods-simulator-v2.vercel.app/" target="_blank" rel="noopener">Cashier Simulator ↗</a>
   </nav>
 
   <div class="page-head">
     <div>
-      <div class="breadcrumb">Home › Paymethods</div>
-      <h2>Paymethods <small id="totalCount"></small></h2>
+      <div class="breadcrumb">Home › PSPs</div>
+      <h2>PSPs <small id="totalCount"></small></h2>
     </div>
     <div class="right-meta">
       <span class="sync-pill" id="syncPill"><span class="dot"></span> Last synced 14:21 · webhook live</span>
@@ -602,7 +602,7 @@
     const filtered = getFiltered();
     const groups = groupByPsp(filtered);
 
-    document.getElementById('totalCount').textContent = `(${filtered.length} of ${METHODS.length})`;
+    document.getElementById('totalCount').textContent = `· ${filtered.length} methods across ${groups.length} providers`;
     document.getElementById('resultCount').textContent = `${filtered.length} of ${METHODS.length} methods shown`;
 
     const unconfTotal = METHODS.filter(m => m.status === 'unconfigured').length;
